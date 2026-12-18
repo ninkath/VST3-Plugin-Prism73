@@ -1,0 +1,28 @@
+name: Build PRISM 73 for Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Configure (downloads JUCE)
+        run: cmake -B build -A x64
+
+      - name: Build VST3 and standalone app
+        run: cmake --build build --config Release --target Prism73_VST3 Prism73_Standalone --parallel
+
+      - name: Upload the finished plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: PRISM-73-Windows
+          path: |
+            build/Prism73_artefacts/Release/VST3/
+            build/Prism73_artefacts/Release/Standalone/
+          if-no-files-found: error
